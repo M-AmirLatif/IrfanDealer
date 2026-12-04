@@ -282,13 +282,13 @@ export default function AdminDashboard() {
             <table className="w-full text-left text-sm text-slate-300">
               <thead className="bg-slate-950/70 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
                 <tr>
-                  <th className="py-3.5 px-4">Property</th>
-                  <th className="py-3.5 px-4">Type & Area</th>
-                  <th className="py-3.5 px-4">Price</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4 text-center">Featured</th>
-                  <th className="py-3.5 px-4 text-center">Views</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
+                  <th className="py-3.5 px-3">Property</th>
+                  <th className="py-3.5 px-3">Type & Area</th>
+                  <th className="py-3.5 px-3">Price</th>
+                  <th className="py-3.5 px-3">Status</th>
+                  <th className="py-3.5 px-3 text-center">Featured</th>
+                  <th className="py-3.5 px-3 text-center">Views</th>
+                  <th className="py-3.5 px-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">
@@ -300,20 +300,20 @@ export default function AdminDashboard() {
                   return (
                     <tr key={p.id} className="hover:bg-slate-850/50 transition">
                       {/* Property Thumbnail & Info */}
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-3">
+                      <td className="py-3 px-3">
+                        <div className="flex items-center gap-2.5">
                           <img
                             src={p.coverImage || '/placeholder-house.webp'}
                             alt={p.title}
-                            className="w-14 h-11 object-cover rounded-lg bg-slate-800 border border-slate-750 flex-shrink-0"
+                            className="w-12 h-10 object-cover rounded-lg bg-slate-800 border border-slate-750 flex-shrink-0"
                             onError={(e) => {
                               e.currentTarget.src =
                                 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=120&q=70';
                             }}
                           />
-                          <div className="min-w-0 max-w-xs sm:max-w-md">
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                          <div className="min-w-0 max-w-[200px] lg:max-w-[260px] xl:max-w-xs">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-mono text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 shrink-0">
                                 {p.code}
                               </span>
                               <span className="text-xs font-semibold text-white truncate block">
@@ -328,7 +328,7 @@ export default function AdminDashboard() {
                       </td>
 
                       {/* Type & Area */}
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-3 px-3 whitespace-nowrap">
                         <div className="flex flex-col gap-1">
                           <div className="flex items-center gap-1.5">
                             <span
@@ -351,7 +351,7 @@ export default function AdminDashboard() {
                       </td>
 
                       {/* Price & Size */}
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-3 px-3 whitespace-nowrap">
                         <div className="font-bold text-white text-xs">
                           {formatPrice(p.price, p.listingType)}
                         </div>
@@ -361,7 +361,7 @@ export default function AdminDashboard() {
                       </td>
 
                       {/* Status Dropdown */}
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-3 px-3 whitespace-nowrap">
                         {isStatusLoading ? (
                           <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
                         ) : (
@@ -390,7 +390,7 @@ export default function AdminDashboard() {
                       </td>
 
                       {/* Featured Toggle */}
-                      <td className="py-3 px-4 text-center">
+                      <td className="py-3 px-3 text-center">
                         <button
                           onClick={() => handleToggleFeatured(p)}
                           disabled={isFeatLoading}
@@ -406,12 +406,12 @@ export default function AdminDashboard() {
                       </td>
 
                       {/* Views */}
-                      <td className="py-3 px-4 text-center whitespace-nowrap text-xs text-slate-400">
+                      <td className="py-3 px-3 text-center whitespace-nowrap text-xs text-slate-400">
                         {p.views || 0}
                       </td>
 
                       {/* Actions */}
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <td className="py-3 px-3 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1">
                           <Link
                             to={`/properties/${p.slug || p.id}`}
