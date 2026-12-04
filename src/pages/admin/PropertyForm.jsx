@@ -182,10 +182,19 @@ export default function PropertyForm() {
     });
   };
 
+  const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB Supabase bucket limit
+
   // Multiple Image Upload via files
   const handleImagesUpload = async (e) => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
+
+    const oversized = files.find((f) => f.size > MAX_FILE_SIZE_BYTES);
+    if (oversized) {
+      setError(`"${oversized.name}" exceeds the 50 MB file size limit.`);
+      e.target.value = '';
+      return;
+    }
 
     setUploadingImage(true);
     setError('');
@@ -246,6 +255,13 @@ export default function PropertyForm() {
   const handleVideosUpload = async (e) => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
+
+    const oversized = files.find((f) => f.size > MAX_FILE_SIZE_BYTES);
+    if (oversized) {
+      setError(`"${oversized.name}" exceeds the 50 MB limit. Please compress it or paste a YouTube link.`);
+      e.target.value = '';
+      return;
+    }
 
     setUploadingVideo(true);
     setError('');
@@ -377,7 +393,11 @@ export default function PropertyForm() {
       }, 1200);
     } catch (err) {
       console.error('Save failed:', err);
-      setError(err.message || 'Failed to save property. Please try again.');
+      if (err?.code === '23505') {
+        setError('That Property Code is already in use. Leave Property Code blank to auto-generate a unique one.');
+      } else {
+        setError(err.message || 'Failed to save property. Please try again.');
+      }
     } finally {
       setSubmitting(false);
     }

@@ -33,7 +33,12 @@ export default function AdminLogin() {
       navigate(destination, { replace: true });
     } catch (err) {
       console.error('Login error:', err);
-      setError(err.message || 'Invalid email or password. Please try again.');
+      const rawMsg = err?.message || '';
+      if (rawMsg.toLowerCase().includes('failed to fetch')) {
+        setError('Unable to reach authentication server. Please check your internet connection and try again.');
+      } else {
+        setError(rawMsg || 'Invalid email or password. Please try again.');
+      }
     } finally {
       setLoading(false);
     }

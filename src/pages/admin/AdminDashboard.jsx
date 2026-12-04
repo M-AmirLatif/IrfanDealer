@@ -28,20 +28,29 @@ import { AREAS } from '../../data/areas';
 export default function AdminDashboard() {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
   const [actionLoading, setActionLoading] = useState(null);
   const [notification, setNotification] = useState(null);
 
+  const showNotification = (message, type = 'success') => {
+    setNotification({ message, type });
+    setTimeout(() => setNotification(null), 4000);
+  };
+
   // Fetch properties
   const loadProperties = async () => {
     try {
       setLoading(true);
+      setLoadError('');
       const data = await getAdminProperties();
       setProperties(data);
     } catch (err) {
       console.error('Failed to load admin properties:', err);
+      const msg = err?.message || 'Unable to connect to database.';
+      setLoadError(msg);
       showNotification('Failed to load properties from database.', 'error');
     } finally {
       setLoading(false);
@@ -51,11 +60,6 @@ export default function AdminDashboard() {
   useEffect(() => {
     loadProperties();
   }, []);
-
-  const showNotification = (message, type = 'success') => {
-    setNotification({ message, type });
-    setTimeout(() => setNotification(null), 4000);
-  };
 
   // Toggle Featured status
   const handleToggleFeatured = async (property) => {
@@ -267,6 +271,21 @@ export default function AdminDashboard() {
         <div className="py-20 flex flex-col items-center justify-center text-slate-400">
           <Loader2 className="w-8 h-8 animate-spin text-emerald-400 mb-3" />
           <p className="text-sm">Loading properties from Supabase...</p>
+        </div>
+      ) : loadError ? (
+        <div className="py-14 text-center bg-slate-900 border border-red-500/30 rounded-2xl p-8">
+          <AlertCircle className="w-11 h-11 text-red-400 mx-auto mb-3" />
+          <h3 className="text-base font-semibold text-white">Could not load properties</h3>
+          <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+            {loadError}
+          </p>
+          <button
+            type="button"
+            onClick={loadProperties}
+            className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition"
+          >
+            Retry Loading
+          </button>
         </div>
       ) : filteredProperties.length === 0 ? (
         <div className="py-16 text-center bg-slate-900 border border-slate-800 rounded-2xl p-8">

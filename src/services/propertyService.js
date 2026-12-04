@@ -4,10 +4,44 @@
  * Supports complete CRUD for Admin Panel and real-time updates for public visitors.
  */
 
-import { supabase, isSupabaseConfigured } from './supabaseClient.js';
+import { supabase, isSupabaseConfigured, normalizeMediaUrl } from './supabaseClient.js';
 import { PROPERTIES as FALLBACK_PROPERTIES } from '../data/properties.js';
 import { filterProperties } from '../utils/filterProperties.js';
 import { sortProperties } from '../utils/sortProperties.js';
+
+/**
+ * Retry transient network/fetch failures automatically
+ */
+async function withRetry(fn, retries = 2, delayMs = 500) {
+  let lastError;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastError = err;
+      if (attempt < retries) {
+        await new Promise((res) => setTimeout(res, delayMs * (attempt + 1)));
+      }
+    }
+  }
+  throw lastError;
+}
+
+function normalizeImageEntry(img) {
+  if (!img) return img;
+  if (typeof img === 'string') return normalizeMediaUrl(img);
+  if (img.url) return { ...img, url: normalizeMediaUrl(img.url) };
+  return img;
+}
+
+function normalizeVideoEntry(vid) {
+  if (!vid || typeof vid !== 'object') return vid;
+  return {
+    ...vid,
+    url: vid.url ? normalizeMediaUrl(vid.url) : vid.url,
+    poster: vid.poster ? normalizeMediaUrl(vid.poster) : vid.poster,
+  };
+}
 
 /**
  * Map database snake_case row to frontend camelCase object
@@ -42,12 +76,14 @@ export function mapDbToProperty(row) {
     condition: row.condition,
     amenities: Array.isArray(row.amenities) ? row.amenities : [],
     documents: row.documents,
-    coverImage: row.cover_image,
-    images: Array.isArray(row.images) ? row.images : [],
-    video: Array.isArray(row.video) ? row.video[0] : row.video,
+    coverImage: normalizeMediaUrl(row.cover_image),
+    images: Array.isArray(row.images) ? row.images.map(normalizeImageEntry) : [],
+    video: Array.isArray(row.video)
+      ? normalizeVideoEntry(row.video[0])
+      : normalizeVideoEntry(row.video),
     videos: Array.isArray(row.video)
-      ? row.video
-      : (row.video && row.video.url ? [row.video] : []),
+      ? row.video.map(normalizeVideoEntry)
+      : (row.video && row.video.url ? [normalizeVideoEntry(row.video)] : []),
     isFeatured: Boolean(row.is_featured),
     status: row.status || 'available',
     dealerId: row.dealer_id || 'irfan-umri',
@@ -107,10 +143,12 @@ export function mapPropertyToDb(p) {
 async function fetchAllLiveProperties() {
   if (isSupabaseConfigured && supabase) {
     try {
-      const { data, error } = await supabase
-        .from('properties')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const { data, error } = await withRetry(() =>
+        supabase
+          .from('properties')
+          .select('*')
+          .order('created_at', { ascending: false })
+      );
 
       if (!error && Array.isArray(data) && data.length > 0) {
         return data.map(mapDbToProperty);
@@ -276,10 +314,12 @@ export async function getAdminProperties() {
   if (!isSupabaseConfigured || !supabase) {
     return FALLBACK_PROPERTIES;
   }
-  const { data, error } = await supabase
-    .from('properties')
-    .select('*')
-    .order('created_at', { ascending: false });
+  const { data, error } = await withRetry(() =>
+    supabase
+      .from('properties')
+      .select('*')
+      .order('created_at', { ascending: false })
+  );
 
   if (error) throw error;
   return (data || []).map(mapDbToProperty);
@@ -293,9 +333,9 @@ export async function createProperty(propertyData) {
     throw new Error('Supabase is not configured');
   }
 
-  // Generate code if not provided
+  // Generate collision-resistant code if not provided
   if (!propertyData.code) {
-    const randomNum = Math.floor(100 + Math.random() * 900);
+    const randomNum = Math.floor(1000 + Math.random() * 9000);
     propertyData.code = `P${randomNum}`;
   }
 

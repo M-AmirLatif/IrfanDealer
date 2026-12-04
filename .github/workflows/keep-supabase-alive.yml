@@ -1,0 +1,22 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    # Run every 5 days at 06:00 UTC to prevent Supabase Free Plan 7-day auto-pause
+    - cron: '0 6 */5 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://lattzjdtcegqequksnnq.supabase.co/rest/v1/properties?select=id&limit=1" \
+            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxhdHR6amR0Y2VncWVxdWtzbm5xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNDcwMjQsImV4cCI6MjExMTkyMzAyNH0.feMQ4wcBC4rXOhbDAxrr-wYTgKUAj2Gx4dL38kJBflI")
+          echo "Supabase ping HTTP status: $STATUS"
+          if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
+            echo "Supabase ping failed with status $STATUS"
+            exit 1
+          fi
