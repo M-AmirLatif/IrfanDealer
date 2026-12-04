@@ -1,8 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 import { PROPERTIES } from '../src/data/properties.js';
 
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://gjnakewmyeerfecrxrsw.supabase.co';
-const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdqbmFrZXdteWVlcmZlY3J4cnN3Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5Mzg4MjAzMywiZXhwIjoyMTA5NDU4MDMzfQ.I-qJE0WRZTn1x3DmgWexLLSNy4z3oNQLWlcyRmGEJ-Y';
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
+const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
+  console.error('Missing VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in environment.');
+  process.exit(1);
+}
 
 const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
@@ -47,7 +52,7 @@ async function seed() {
     views: p.views || 0,
   }));
 
-  const { data, error } = await supabase.from('properties').upsert(records, {
+  const { error } = await supabase.from('properties').upsert(records, {
     onConflict: 'id',
   });
 
