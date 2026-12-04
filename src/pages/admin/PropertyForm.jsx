@@ -756,13 +756,13 @@ export default function PropertyForm() {
               </label>
 
               {/* Add Photo by URL */}
-              <div className="flex-1 flex gap-2">
+              <div className="flex-1 flex gap-2 min-w-0 w-full">
                 <input
                   type="url"
                   value={newImageUrl}
                   onChange={(e) => setNewImageUrl(e.target.value)}
                   placeholder="Or paste image URL (https://...)"
-                  className="flex-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                  className="flex-1 min-w-0 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
                 />
                 <button
                   type="button"
@@ -840,7 +840,7 @@ export default function PropertyForm() {
 
             <div className="space-y-4">
               {/* Video Upload Controls */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {/* File Upload (Multiple) */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1">
@@ -870,33 +870,35 @@ export default function PropertyForm() {
                 </div>
 
                 {/* Add External Video Link */}
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-300 mb-1">
                     Or Add YouTube / MP4 Link
                   </label>
-                  <div className="flex gap-2">
+                  <div className="flex flex-col sm:flex-row gap-2 min-w-0">
                     <input
                       type="text"
                       value={newVideoTitle}
                       onChange={(e) => setNewVideoTitle(e.target.value)}
                       placeholder="Title (e.g. Ground Floor)"
-                      className="w-1/3 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                      className="w-full sm:w-1/3 min-w-0 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
                     />
-                    <input
-                      type="text"
-                      value={newVideoUrl}
-                      onChange={(e) => setNewVideoUrl(e.target.value)}
-                      placeholder="https://youtube.com/watch?v=..."
-                      className="flex-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleAddVideoUrl}
-                      className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl transition flex items-center gap-1 shrink-0"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      Add
-                    </button>
+                    <div className="flex-1 flex gap-2 min-w-0">
+                      <input
+                        type="text"
+                        value={newVideoUrl}
+                        onChange={(e) => setNewVideoUrl(e.target.value)}
+                        placeholder="https://youtube.com/watch?v=..."
+                        className="flex-1 min-w-0 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddVideoUrl}
+                        className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl transition flex items-center gap-1 shrink-0"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        Add
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
